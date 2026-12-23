@@ -3,93 +3,315 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tampermonkey Scripts — brgjr10</title>
+<title>Rewrite the web — brgjr10 userscripts</title>
+<meta name="description" content="Seven Tampermonkey userscripts for cleaner shopping, a calmer GitHub and a better ZimaOS. One-click install.">
 <style>
-:root{--bg:#0d1117;--card:#161b22;--border:#30363d;--text:#c9d1d9;--muted:#8b949e;--accent:#58a6ff;--green:#238636}
-*{box-sizing:border-box}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
-.wrap{max-width:980px;margin:0 auto;padding:2rem 1rem}
-header{margin-bottom:2rem}
-h1{margin:0 0 .25rem;font-size:2rem}
-.sub{color:var(--muted)}
-.grid{display:grid;gap:1rem}
-.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.25rem}
-.card h2{margin:0 0 .25rem;font-size:1.2rem}
-.meta{color:var(--muted);font-size:.85rem;margin-bottom:.75rem}
-.desc{margin:.5rem 0 1rem}
-.badge{display:inline-block;background:var(--green);color:#fff;padding:.35rem .75rem;border-radius:6px;text-decoration:none;font-weight:600;font-size:.9rem}
-.badge:hover{filter:brightness(1.1)}
-.chg{margin-top:1rem;border-top:1px solid var(--border);padding-top:.75rem}
-.chg h3{margin:0 0 .4rem;font-size:.9rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
-.chg ul{margin:0;padding-left:1.2rem;font-size:.9rem}
-footer{margin-top:3rem;color:var(--muted);font-size:.85rem;text-align:center}
+@font-face{font-family:Anybody;src:url(assets/anybody.woff2) format("woff2");font-weight:100 900;font-stretch:50% 150%;font-display:swap}
+@font-face{font-family:Instrument;src:url(assets/instrument.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{--void:#080b2b;--deep:#10154a;--ice:#eaf0ff;--mist:#9aa4d6;--uv:#7457ff;--cyan:#46e3ff;--amber:#ffb84d;--hue:#46e3ff;
+--display:Anybody,"Arial Narrow",sans-serif;--body:Instrument,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+.flat .deck{overflow:clip}
+body{background:var(--void);color:var(--ice);font:400 17px/1.55 var(--body);overflow-x:clip}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+h1,h2,h3{font-family:var(--display);line-height:.92;text-wrap:balance}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 24px;border-radius:14px;border:1px solid #ffffff38;background:#ffffff0a;color:var(--ice);font:600 16px var(--body);text-decoration:none;cursor:pointer;transition:background .2s,transform .2s,box-shadow .2s}
+.btn:hover{background:#ffffff1c;transform:translateY(-2px)}
+.btn.main{background:var(--ice);color:var(--void);border-color:var(--ice)}
+.btn.main:hover{box-shadow:0 0 0 5px #46e3ff40}
+.top{position:absolute;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:20px clamp(16px,4vw,56px)}
+.mark{display:flex;align-items:center;gap:12px;font-weight:600;text-decoration:none}
+.mark i{width:30px;height:30px;border-radius:9px;background:radial-gradient(circle at 29% 70%,var(--void) 5px,#0000 5.6px),radial-gradient(circle at 71% 70%,var(--void) 5px,#0000 5.6px),var(--ice)}
+.top nav{display:flex;gap:26px;font-size:15px}
+.top nav a{text-decoration:none;opacity:.8}.top nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:5px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;height:100vh;height:100svh;min-height:640px;overflow:hidden;--x:68vw;--y:36vh;--r:150px;touch-action:pan-y;cursor:crosshair}
+.field{position:absolute;inset:-20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(186px,1fr));grid-auto-rows:132px;gap:12px;align-content:start;overflow:hidden;pointer-events:none;user-select:none}
+.field.raw{opacity:.42;filter:grayscale(1)}
+.field.fix{background:radial-gradient(circle at var(--x) var(--y),#1b1a6b,#0b1040 60%);
+ -webkit-mask:radial-gradient(circle var(--r) at calc(var(--x) - var(--r)*1.06 + 20px) calc(var(--y) + 20px),#000 99%,#0000 100%),radial-gradient(circle var(--r) at calc(var(--x) + var(--r)*1.06 + 20px) calc(var(--y) + 20px),#000 99%,#0000 100%);
+         mask:radial-gradient(circle var(--r) at calc(var(--x) - var(--r)*1.06 + 20px) calc(var(--y) + 20px),#000 99%,#0000 100%),radial-gradient(circle var(--r) at calc(var(--x) + var(--r)*1.06 + 20px) calc(var(--y) + 20px),#000 99%,#0000 100%)}
+.hero.all .field.fix{-webkit-mask:none;mask:none;animation:wipe .7s cubic-bezier(.7,0,.2,1)}
+@keyframes wipe{from{clip-path:circle(0 at var(--x) var(--y))}to{clip-path:circle(150% at var(--x) var(--y))}}
+.tile{border-radius:16px;border:1px solid #ffffff24;background:#151a4c;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;font-size:13px;line-height:1.35;overflow:hidden}
+.tile b{font:750 18px/1.1 var(--display)}
+.tile .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tile .bar{height:7px;border-radius:9px;background:#ffffff2b}
+.tag{padding:3px 9px;border-radius:7px;background:#ffffff1f;font-weight:700;white-space:nowrap}
+.stamp{align-self:center;border:3px solid currentColor;padding:5px 12px;font:800 22px var(--display);rotate:-8deg}
+.heat{border-color:var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 34%,#10154a),#10154a)}
+.heat .tag{background:var(--c);color:#06071c}
+.gh{border-color:#a78bfa;background:#17142f}.gh .tag{background:#8b5cf6}
+.term{font-family:ui-monospace,Menlo,monospace;background:#050718;color:var(--amber);border-color:#ffb84d66;justify-content:center}
+.glass{background:linear-gradient(135deg,#4f8cff40,#a855f733);border-color:#55c7ff88}
+.ring{width:66px;height:66px;border-radius:50%;background:radial-gradient(#1a2160 55%,#0000 57%),conic-gradient(var(--cyan),var(--uv) 64%,#ffffff1f 0)}
+.ok{border-color:#3ee08f}.ok .tag{background:#3ee08f;color:#052414}
+
+.frame{position:absolute;left:0;top:0;translate:calc(var(--x) - var(--r)*2.4) calc(var(--y) - var(--r)*2.55);width:calc(var(--r)*4.8);height:calc(var(--r)*3.95);border:1px solid #eaf0ff40;border-radius:calc(var(--r)*.8);pointer-events:none}
+.eye{position:absolute;left:0;top:0;width:calc(var(--r)*2);height:calc(var(--r)*2);border-radius:50%;translate:calc(var(--x) - var(--r)*2.06) calc(var(--y) - var(--r));border:2px solid var(--ice);box-shadow:0 0 40px #46e3ff66,inset 0 0 30px #46e3ff33;pointer-events:none}
+.eye+.eye{translate:calc(var(--x) + var(--r)*.06) calc(var(--y) - var(--r))}
+.hero.all :is(.eye,.frame){display:none}
+.veil{position:absolute;inset:0;background:linear-gradient(to top,var(--void) 17%,#080b2bd9 33%,#0000 60%),linear-gradient(#080b2bf2 4%,#0000 17%);pointer-events:none}
+.say{position:absolute;inset:auto 0 0;padding:0 clamp(16px,4vw,56px) clamp(24px,5vh,56px);display:grid;grid-template-columns:1fr minmax(260px,380px);gap:32px;align-items:end;pointer-events:none}
+.say h1{font-size:clamp(54px,10.4vw,176px);font-weight:850;font-stretch:var(--wd,112%);letter-spacing:-.035em;text-shadow:0 6px 40px var(--void)}
+.say p{margin-bottom:18px;text-wrap:pretty}
+.say .acts{display:flex;gap:10px;flex-wrap:wrap;pointer-events:auto}
+
+/* ---------- tampermonkey ---------- */
+.get{display:grid;grid-template-columns:minmax(220px,420px) 1fr;gap:clamp(32px,7vw,120px);align-items:center;max-width:1320px;margin:auto;padding:clamp(80px,14vh,170px) clamp(16px,4vw,56px)}
+.head{width:100%;aspect-ratio:1;border-radius:24%;background:linear-gradient(155deg,#fff,#b9c4f5);position:relative;box-shadow:0 40px 100px -30px #7457ffaa}
+.socket{position:absolute;bottom:13%;width:31%;aspect-ratio:1;border-radius:50%;background:var(--void);left:14%;overflow:hidden}
+.socket+.socket{left:55%}
+.socket i{position:absolute;inset:34%;border-radius:50%;background:var(--cyan);box-shadow:0 0 30px var(--cyan);translate:var(--ex,0) var(--ey,0)}
+.get h2{font-size:clamp(40px,5.6vw,84px);font-weight:800;font-stretch:118%;letter-spacing:-.025em}
+.get>div>p{max-width:56ch;margin:20px 0 28px;color:var(--mist)}
+.stores{display:flex;flex-wrap:wrap;gap:10px}
+.note{margin-top:28px;padding-left:18px;border-left:3px solid var(--amber);max-width:60ch;font-size:15px}
+
+/* ---------- script deck ---------- */
+.deck{position:relative;height:620vh}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;perspective:1500px;perspective-origin:66% 46%;background:radial-gradient(70% 60% at 68% 46%,color-mix(in srgb,var(--hue) 28%,transparent),transparent 70%);transition:--hue .5s}
+.floor{position:absolute;left:-50%;right:-50%;bottom:-32%;height:70%;transform:rotateX(76deg);background:repeating-linear-gradient(90deg,#8fa0ff33 0 1px,#0000 1px 90px),repeating-linear-gradient(0deg,#8fa0ff33 0 1px,#0000 1px 90px);background-position:0 var(--go,0);-webkit-mask:linear-gradient(#0000,#000);mask:linear-gradient(#0000,#000)}
+.sh{position:absolute;inset:0;pointer-events:none}
+.plane{position:absolute;left:41%;width:min(55vw,1060px,calc(100vh*1.2));top:50%;aspect-ratio:16/9;margin-top:calc(min(55vw,1060px,100vh*1.2)*-.281);border-radius:20px;border:1px solid #ffffff4d;overflow:hidden;background:var(--deep);box-shadow:0 50px 90px -30px #000c;padding:0;cursor:zoom-in;will-change:transform,opacity}
+.plane img{width:100%;height:100%;object-fit:cover;display:block}
+.info{position:absolute;left:clamp(16px,4vw,56px);top:50%;translate:0 -52%;width:min(34vw,470px);max-height:calc(100vh - 150px);overflow:auto;padding:4px;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s;scrollbar-width:thin}
+.sh.on .info{opacity:1;visibility:visible;pointer-events:auto}
+.sh.on .plane{pointer-events:auto}
+.info h3{font-size:clamp(32px,3.5vw,58px);font-weight:820;font-stretch:96%;letter-spacing:-.02em}
+.where{margin:12px 0 18px;color:var(--c);font-weight:600;font-size:15px}
+.info>p{color:#d3daff}
+.info ul{list-style:none;margin:18px 0 24px}
+.info li{padding:9px 0 9px 24px;border-top:1px solid #ffffff1c;position:relative;font-size:15px}
+.info li::before{content:"";position:absolute;left:2px;top:16px;width:9px;height:9px;border-radius:50%;background:var(--c)}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.links{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:14px;font-size:14px}
+.links a,.links button{background:none;border:0;color:var(--mist);font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:4px;padding:4px 0}
+.cfg{margin:0 0 16px;font-size:14px}
+.cfg label{display:block;margin-bottom:6px}
+.cfg input{width:100%;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #ffffff40;background:#05071c;color:var(--ice);font:16px var(--body)}
+.cfg small{display:block;margin-top:6px;color:var(--amber);font-size:13px}
+.rail{position:absolute;left:clamp(16px,4vw,56px);right:clamp(16px,4vw,56px);bottom:18px;display:grid;grid-template-columns:repeat(7,1fr);gap:8px;z-index:30}
+.rail button{background:none;border:0;border-top:3px solid #ffffff26;color:var(--mist);text-align:left;padding:10px 0;font:600 13px var(--body);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail button[aria-current="true"]{border-color:var(--hue);color:var(--ice)}
+
+/* ---------- flat layout: small screens, short screens, reduced motion ---------- */
+.flat .deck{height:auto}
+.flat .stage{position:static;height:auto;overflow:visible;perspective:none;background:none;padding:0 clamp(16px,4vw,56px)}
+.flat :is(.floor,.rail){display:none}
+.flat .sh{position:static;pointer-events:auto;max-width:760px;margin:0 auto 96px}
+.flat .plane{position:static;display:block;width:100%;margin:0 0 24px;transform:none!important;opacity:1!important;visibility:visible!important}
+.flat .info{position:static;translate:none;width:auto;max-height:none;overflow:visible;opacity:1;visibility:visible}
+
+footer{padding:90px clamp(16px,4vw,56px) 40px;text-align:center;color:var(--mist);font-size:15px}
+footer h2{color:var(--ice);font-size:clamp(34px,6vw,90px);font-stretch:130%;font-weight:800;margin-bottom:28px}
+footer p{margin-top:28px}
+dialog{margin:auto;border:1px solid #ffffff40;border-radius:18px;background:#070a24;color:var(--ice);width:min(1400px,94vw);max-height:90vh;padding:16px}
+dialog::backdrop{background:#03041299;backdrop-filter:blur(10px)}
+dialog img{width:100%;display:block;border-radius:8px}
+dialog pre{overflow:auto;max-height:70vh;font:13px/1.6 ui-monospace,Menlo,monospace;padding:14px 0;tab-size:2}
+dialog form{display:flex;justify-content:flex-end;margin-bottom:12px}
+@media(max-width:860px){
+ .top nav a:first-child,.mark span{display:none}
+ .field{grid-auto-rows:120px}
+ .say{grid-template-columns:1fr;gap:18px}
+ .veil{background:linear-gradient(to top,var(--void) 38%,#080b2bd9 52%,#0000 72%)}
+ .field{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+ .get{grid-template-columns:minmax(0,1fr)}.head{max-width:220px}.get h2{font-size:clamp(30px,9.4vw,72px);font-stretch:104%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header>
-<h1>Tampermonkey Scripts</h1>
-<p class="sub">Personal-use collection of Tampermonkey userscripts. Click an install badge to add a script to Tampermonkey.</p>
+<header class="top">
+  <a class="mark" href="#" aria-label="brgjr10 userscripts, top of page"><i></i><span>brgjr10 userscripts</span></a>
+  <nav><a href="#tampermonkey">Get Tampermonkey</a><a href="#scripts">Scripts</a><a href="https://github.com/brgjr10/tampermonkey-scripts">GitHub</a></nav>
 </header>
-<div class="grid">
-<article class="card">
-<h2>Dutchie Power-User Script (Heatmap)</h2>
-<div class="meta">v3.4.0 · dutchie.com/stores/*</div>
-<p class="desc">Hide unwanted items, brand filters, $/g labels, gradient price heatmap, optional $/g sorting.</p>
-<img src="dutchie.jpeg" alt="Dutchie screenshot" style="width:100%;border-radius:8px;margin-bottom:1rem;">
-<a class="badge" href="https://raw.githubusercontent.com/brgjr10/tampermonkey-scripts/main/Dutchie%20Power-User%20Script%20(Heatmap)-3.4.0.js">⬇ Install</a>
-<div class="chg"><h3>Changelog</h3><ul><li>v3.4.0 — Current release.</li></ul></div>
-</article>
-<article class="card">
-<h2>Factor — Hide Sold Out (Stable)</h2>
-<div class="meta">v1.0 · factor75.com / factor.com</div>
-<p class="desc">Removes sold-out Factor meal cards from the menu.</p>
-<img src="factor.jpeg" alt="Factor screenshot" style="width:100%;border-radius:8px;margin-bottom:1rem;">
-<a class="badge" href="https://raw.githubusercontent.com/brgjr10/tampermonkey-scripts/main/Factor%20-%20Hide%20Sold%20Out%20(Stable)-1.0.js">⬇ Install</a>
-<div class="chg"><h3>Changelog</h3><ul><li>v1.0 — Initial release.</li></ul></div>
-</article>
-<article class="card">
-<h2>High Intentions — Hide Out Of Stock</h2>
-<div class="meta">v4.0 · highintentions.life</div>
-<p class="desc">Hide out-of-stock products with a toolbar toggle.</p>
-<img src="high-intentions.jpeg" alt="High Intentions screenshot" style="width:100%;border-radius:8px;margin-bottom:1rem;">
-<a class="badge" href="https://raw.githubusercontent.com/brgjr10/tampermonkey-scripts/main/High%20Intentions%20-%20Hide%20Out%20Of%20Stock-4.0.js">⬇ Install</a>
-<div class="chg"><h3>Changelog</h3><ul><li>v4.0 — Current release.</li></ul></div>
-</article>
-<article class="card">
-<h2>ZimaOS Attention Modal Auto-Dismiss</h2>
-<div class="meta">v1.0 · 192.168.4.110</div>
-<p class="desc">Automatically dismisses the ZimaOS "Attention" import modal.</p>
-<img src="zima-dismiss.jpeg" alt="ZimaOS dismiss screenshot" style="width:100%;border-radius:8px;margin-bottom:1rem;">
-<a class="badge" href="https://raw.githubusercontent.com/brgjr10/tampermonkey-scripts/main/ZimaOS%20Attention%20Modal%20Auto-Dismiss-1.0.js">⬇ Install</a>
-<div class="chg"><h3>Changelog</h3><ul><li>v1.0 — Initial release.</li></ul></div>
-</article>
-<article class="card">
-<h2>ZimaOS Glass Theme</h2>
-<div class="meta">v1.0 · ZimaOS dashboard</div>
-<p class="desc">A refined glassmorphism / neon-accent theme for the ZimaOS dashboard.</p>
-<img src="zima-glass.jpeg" alt="ZimaOS glass theme screenshot" style="width:100%;border-radius:8px;margin-bottom:1rem;">
-<a class="badge" href="https://raw.githubusercontent.com/brgjr10/tampermonkey-scripts/main/zima-theme.js">⬇ Install</a>
-<div class="chg"><h3>Changelog</h3><ul><li>v1.0 — Initial release.</li></ul></div>
-</article>
-<article class="card">
-<h2>Zima Web Terminal Injector</h2>
-<div class="meta">v1.1 · ZimaOS terminal (port 7681)</div>
-<p class="desc">Injects commands into the ZimaOS web terminal via WebSocket.</p>
-<img src="zima-injection.jpeg" alt="Zima terminal injector screenshot" style="width:100%;border-radius:8px;margin-bottom:1rem;">
-<a class="badge" href="https://raw.githubusercontent.com/brgjr10/tampermonkey-scripts/main/Zima%20Web%20Terminal%20Injector-1.1.js">⬇ Install</a>
-<div class="chg"><h3>Changelog</h3><ul><li>v1.1 — Current release.</li></ul></div>
-</article>
-<article class="card">
-<h2>4ndr0tools — GitHub Redesign (Violet Minimal)</h2>
-<div class="meta">v2.6.0 · github.com / gist.github.com</div>
-<p class="desc">Minimal, calmer GitHub: flat dark neutrals, violet accent, card grids, simplified navbar, clutter hidden, live Trending feed.</p>
-<img src="gh-theme.jpeg" alt="GitHub redesign screenshot" style="width:100%;border-radius:8px;margin-bottom:1rem;">
-<a class="badge" href="https://raw.githubusercontent.com/brgjr10/tampermonkey-scripts/main/github-redesign.user.js">⬇ Install</a>
-<div class="chg"><h3>Changelog</h3><ul><li>v2.6.0 — Current release (2026-10-20).</li><li>2026-10-08 — Earlier upload.</li><li>2026-07-22 — Initial commit.</li></ul></div>
-</article>
-</div>
-<footer>MIT License · <a href="https://github.com/brgjr10/tampermonkey-scripts">Source on GitHub</a></footer>
-</div>
+
+<main>
+<section class="hero" id="hero" aria-label="Preview: move the lenses to see pages with the scripts applied">
+  <div class="field raw" aria-hidden="true"></div>
+  <div class="field fix" aria-hidden="true"></div>
+  <div class="veil"></div>
+  <div class="frame" aria-hidden="true"></div><div class="eye" aria-hidden="true"></div><div class="eye" aria-hidden="true"></div>
+  <div class="say">
+    <h1>Rewrite<br>the web.</h1>
+    <div>
+      <p>Seven small scripts that clear sold-out clutter, price things honestly and restyle the dashboards you live in. Move the lenses to look through them.</p>
+      <div class="acts"><a class="btn main" href="#scripts">Browse the scripts</a><button class="btn" id="all" aria-pressed="false">Apply to whole page</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="get" id="tampermonkey">
+  <div class="head" aria-hidden="true"><span class="socket"><i></i></span><span class="socket"><i></i></span></div>
+  <div>
+    <h2>First, get Tampermonkey</h2>
+    <p>It's the free browser extension that runs these scripts. Pick your browser, add it once, then install any script below in a couple of clicks.</p>
+    <div class="stores">
+      <a class="btn" data-b="chrome" href="https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo" target="_blank" rel="noopener">Chrome and Brave</a>
+      <a class="btn" data-b="firefox" href="https://addons.mozilla.org/firefox/addon/tampermonkey/" target="_blank" rel="noopener">Firefox</a>
+      <a class="btn" data-b="edge" href="https://microsoftedge.microsoft.com/addons/detail/tampermonkey/iikmkjmpaadaobahmlepeloendndfphd" target="_blank" rel="noopener">Edge</a>
+      <a class="btn" data-b="other" href="https://www.tampermonkey.net/" target="_blank" rel="noopener">Safari and others</a>
+    </div>
+    <p class="note">On Chrome or Edge, open the Tampermonkey extension's details page and turn on <strong>Allow User Scripts</strong> (older versions: turn on Developer mode). Without it, scripts install but never run.</p>
+  </div>
+</section>
+
+<section class="deck" id="scripts" aria-label="Scripts">
+  <div class="stage"><div class="floor"></div><div id="list"></div><div class="rail"></div></div>
+</section>
+</main>
+
+<footer>
+  <h2>Your web, your rules.</h2>
+  <a class="btn" href="https://github.com/brgjr10/tampermonkey-scripts">Read the source on GitHub</a>
+  <p>MIT licensed by Brodie Grant. GitHub Redesign is by 4ndr0666 under CC0.</p>
+</footer>
+
+<dialog id="box" aria-label="Preview"><form method="dialog"><button class="btn">Close</button></form><div></div></dialog>
+
+<script>
+const S=[
+{f:'dutchie-heatmap',img:'dutchie',c:'#3ee08f',s:'Dutchie',n:'Dutchie price heatmap',w:'dutchie.com store menus, version 3.4.0',d:'Turns a dispensary menu into a value map, so the best price per gram stands out at a glance.',l:['Labels every product with its price per gram','Colors cards from cheapest to priciest, with optional sorting','Filters by brand and hides product types you skip']},
+{f:'factor-hide-sold-out',img:'factor',c:'#8be05a',s:'Factor',n:'Factor: hide sold out',w:'factor75.com and factor.com, version 1.0',d:'Removes sold-out meals from the menu, so everything you see is something you can order.',l:['Takes sold-out cards out of the page entirely','Catches meals that load as you scroll','Nothing to configure']},
+{f:'high-intentions-hide-oos',img:'high-intentions',c:'#4fe0c0',s:'High Intentions',n:'High Intentions: in stock only',w:'highintentions.life, version 4.0',d:'Adds a Hide OOS button next to the grid and list controls.',l:['One click hides out-of-stock products','Remembers your choice between visits','Also applies to products from Show More']},
+{f:'zima-auto-dismiss',img:'zima-dismiss',c:'#46e3ff',s:'Auto-dismiss',n:'ZimaOS modal auto-dismiss',w:'Your ZimaOS dashboard, version 1.0',d:'Clicks OK on the ZimaOS “Attention” import popup before it gets in your way.',l:['Closes only the popup titled “Attention”','Checks same-origin frames too','Unlocks page scrolling afterward'],cfg:'Set this to your server, or the script only runs on the address it was written for.'},
+{f:'zima-glass-theme',img:'zima-glass',c:'#8f8bff',s:'Glass theme',n:'ZimaOS glass theme',w:'Your ZimaOS dashboard, version 1.0',d:'Reskins the dashboard in frosted glass with neon blue accents.',l:['Frosted panels, dialogs and header','Glowing CPU, RAM and storage gauges','Signs you back in when the login form appears'],cfg:'Needs your server address to run. The configured copy asks for your login when the form appears.'},
+{f:'zima-terminal-injector',img:'zima-injection',c:'#ffb84d',s:'Terminal',n:'ZimaOS terminal injector',w:'ZimaOS web terminal on port 7681, version 1.1',d:'Types your login into the web terminal, and your password after sudo commands.',l:['Signs in when the terminal connects','Answers sudo prompts for you','Works through the terminal’s own connection'],cfg:'After installing, replace <ZIMA_USER> and <ZIMA_PASSWORD> in Tampermonkey. It logs typed characters to the browser console, so keep your edited copy private.'},
+{f:'github-redesign',img:'gh-theme',c:'#a78bfa',s:'GitHub',n:'GitHub redesign: violet minimal',w:'github.com and gists, version 2.6.0, by 4ndr0666',d:'A calmer GitHub: flat dark surfaces, one violet accent and far less noise.',l:['Card grids for repositories, stars and search','Replaces the changelog box with a live Trending feed','Simplified top bar and labels on starred repos']}
+];
+const $=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)];
+const esc=t=>t.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+
+/* script list */
+$('#list').innerHTML=S.map((x,i)=>`<article class="sh" style="--c:${x.c}">
+<button class="plane" aria-label="Enlarge ${x.n} preview"><img src="assets/${x.img}.webp" alt="Illustration of ${x.n}" width="1600" height="900"></button>
+<div class="info"><h3>${x.n}</h3><p class="where">${x.w}</p><p>${x.d}</p><ul>${x.l.map(t=>`<li>${t}</li>`).join('')}</ul>
+${x.cfg?`<div class="cfg"><label for="h${i}">Your ZimaOS address</label><input id="h${i}" placeholder="192.168.1.50 or zima.local" autocomplete="off" spellcheck="false"><small>${esc(x.cfg)}</small></div>`:''}
+<div class="acts">${x.cfg
+?`<button class="btn main" data-act="copy">Copy configured script</button><button class="btn" data-act="save">Download it</button>`
+:`<a class="btn main" href="scripts/${x.f}.user.js">Install in Tampermonkey</a><a class="btn" data-act="dl" href="scripts/${x.f}.user.js" download>Download file</a>`}</div>
+<div class="links"><button data-act="code">View the code</button></div></div></article>`).join('');
+$('.rail').innerHTML=S.map((x,i)=>`<button data-i="${i}">${x.s}</button>`).join('');
+
+async function source(f){
+  if(window.SOURCES)return window.SOURCES[f];
+  const r=await fetch(`scripts/${f}.user.js`);if(!r.ok)throw 0;return r.text();
+}
+function save(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/javascript'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function show(html){$('#box>div').innerHTML=html;$('#box').showModal()}
+function say(b,t){const o=b.dataset.o||(b.dataset.o=b.textContent);b.textContent=t;clearTimeout(b.t);b.t=setTimeout(()=>b.textContent=o,2400)}
+function configure(code,host){
+  return code.replace(/^\/\/ @match.*$/gm,l=>l.replace(/<<ZIMA_HOST>>|192\.168\.4\.110/,host))
+    .replace("user: '<ZIMA_USER>', pass: '<ZIMA_PASSWORD>'","user: '', pass: ''");
+}
+$$('.sh').forEach((el,i)=>{
+  const x=S[i];
+  $('.plane',el).onclick=()=>show(`<img src="${$('img',el).src}" alt="${x.n}">`);
+  el.addEventListener('click',async e=>{
+    const b=e.target.closest('[data-act]');if(!b)return;
+    const act=b.dataset.act;
+    if(act==='dl'&&!window.SOURCES)return;
+    e.preventDefault();
+    let host='';
+    if(act==='copy'||act==='save'){
+      const inp=$('input',el);host=inp.value.trim().replace(/^https?:\/\//i,'').replace(/[:\/].*$/,'');
+      if(!/^[a-z0-9.-]+$/i.test(host)){inp.focus();return say(b,'Enter your address first')}
+    }
+    try{
+      let code=await source(x.f);
+      if(act==='code')return show(`<pre>${esc(code)}</pre>`);
+      if(host)code=configure(code,host);
+      if(act==='copy'){
+        try{await navigator.clipboard.writeText(code);say(b,'Copied. Paste into a new script')}
+        catch{show(`<pre>${esc(code)}</pre>`)}
+      }else save(x.f+'.user.js',code);
+    }catch{say(b,'Couldn’t load the file')}
+  });
+});
+
+/* depth flight */
+const deck=$('.deck'),planes=$$('.plane'),shs=$$('.sh'),rail=$$('.rail button'),stage=$('.stage');
+let active=-1;
+function layout(){
+  const flat=innerWidth<=1000||innerHeight<620||still.matches;
+  document.documentElement.classList.toggle('flat',flat);
+  shs.forEach(s=>s.inert=false);active=-1;fly();
+}
+function fly(){
+  if(document.documentElement.classList.contains('flat'))return;
+  const span=deck.offsetHeight-innerHeight;
+  const p=Math.max(0,Math.min(1,-deck.getBoundingClientRect().top/span))*(S.length-1);
+  planes.forEach((el,i)=>{
+    const d=i-p;
+    const t=d>=0?`translate3d(${d*75}px,${d*-72}px,${d*-520}px) rotateY(-13deg)`
+                :`translate3d(${d*-260}px,${d*-60}px,${-d*620}px) rotateY(${-13+d*40}deg)`;
+    const o=d>=0?Math.max(0,1-d*.24):Math.max(0,1+d*1.9);
+    el.style.transform=t;el.style.opacity=o;el.style.visibility=o?'visible':'hidden';
+    el.parentElement.style.zIndex=d<-.5?0:20-Math.round(Math.max(0,d));
+  });
+  $('.floor').style.setProperty('--go',p*270+'px');
+  const now=Math.round(p);
+  if(now!==active){
+    active=now;stage.style.setProperty('--hue',S[now].c);
+    shs.forEach((s,i)=>{s.classList.toggle('on',i===now);s.inert=i!==now});
+    rail.forEach((b,i)=>b.setAttribute('aria-current',i===now));
+  }
+}
+rail.forEach((b,i)=>b.onclick=()=>scrollTo({top:deck.offsetTop+(deck.offsetHeight-innerHeight)*i/(S.length-1),behavior:still.matches?'auto':'smooth'}));
+addEventListener('scroll',fly,{passive:true});addEventListener('resize',()=>{layout();size()});
+
+/* hero specimens: [raw, patched] */
+const bars='<span class="bar" style="width:80%"></span><span class="bar" style="width:52%"></span>';
+const t=(cls,html,style='')=>`<div class="tile ${cls}" style="${style}">${html}</div>`;
+const price=(name,cost,ppg,c)=>[t('',`<b>${name}</b>${bars}<div class="row"><span>3.5 g</span><span class="tag">$${cost}</span></div>`),t('heat',`<b>${name}</b>${bars}<div class="row"><span>3.5 g, $${cost}</span><span class="tag">$${ppg}/g</span></div>`,`--c:${c}`)];
+const meal=(a,b)=>[t('',`<b>${a}</b><span class="stamp">SOLD OUT</span>${bars}`),t('ok',`<b>${b}</b>${bars}<div class="row"><span>Ready to order</span><span class="tag">Available</span></div>`)];
+const T=[
+ price('Blue Dream',25,'7.14','#3ee08f'),
+ meal('Garlic chicken','Pesto salmon'),
+ [t('',`<b>⚠ Attention</b><span>Import your existing data before continuing?</span><div class="row"><span></span><span class="tag">OK</span></div>`),t('ok',`<b>Dashboard</b>${bars}<div class="row"><span>Popup dismissed</span><span class="tag">Done</span></div>`)],
+ [t('',`<b>Latest changes</b><span>Try our new features! Upgrade now.</span>${bars}`),t('gh',`<b>Trending today</b><span>★ open-source projects</span>${bars}<div class="row"><span></span><span class="tag">Live</span></div>`)],
+ price('Gelato',45,'12.86','#ff5d6c'),
+ [t('',`<b>System</b><span>CPU 38%</span><span>RAM 64%</span>${bars}`),t('glass',`<b>System</b><div class="row"><span class="ring"></span><span class="ring" style="rotate:110deg"></span></div>`)],
+ meal('Steak bowl','Turkey chili'),
+ [t('term','<span>$ sudo apt update</span><span>[sudo] password:</span><span>▮</span>'),t('term','<span>$ sudo apt update</span><span>[sudo] password: ••••••</span><span>Reading package lists…</span>')],
+ price('Sour Diesel',32,'9.14','#ffc23d'),
+ [t('',`<b>CBD tincture</b><span>Out of stock</span>${bars}`),t('ok',`<b>Sleep drops</b>${bars}<div class="row"><span>In stock</span><span class="tag">Hide OOS ✓</span></div>`)]
+];
+const order=[...Array(70)].map((_,i)=>T[(i*3+Math.floor(i/7))%T.length]);
+$('.raw').innerHTML=order.map(x=>x[0]).join('');$('.fix').innerHTML=order.map(x=>x[1]).join('');
+
+/* lenses */
+const hero=$('#hero'),h1=$('.say h1');
+let W,H,tx,ty,x,y,idle=0;
+function size(){W=hero.clientWidth;H=hero.clientHeight;const r=Math.max(78,Math.min(200,W*.127,H*.2));hero.style.setProperty('--r',r+'px');x=tx=W*(W<861?.5:.66);y=ty=H*(W<861?.27:.36);put()}
+function put(){hero.style.setProperty('--x',x+'px');hero.style.setProperty('--y',y+'px')}
+function point(e){const b=hero.getBoundingClientRect();tx=e.clientX-b.left;ty=Math.min(H*.62,e.clientY-b.top);idle=performance.now()+3500;if(still.matches){x=tx;y=ty;put()}}
+hero.addEventListener('pointermove',point);hero.addEventListener('pointerdown',point);
+function loop(now){
+  if(!still.matches&&scrollY<H){
+    if(now>idle){tx=W*(.56+.2*Math.sin(now/3100));ty=H*((W<861?.27:.35)+.08*Math.sin(now/1900))}
+    x+=(tx-x)*.09;y+=(ty-y)*.09;put();
+    if(W>860)h1.style.setProperty('--wd',(100+24*Math.max(0,Math.min(1,x/W)))+'%');
+  }
+  requestAnimationFrame(loop);
+}
+$('#all').onclick=e=>{const on=hero.classList.toggle('all');e.currentTarget.setAttribute('aria-pressed',on);e.currentTarget.textContent=on?'Back to lenses':'Apply to whole page'};
+
+/* monkey eyes */
+const sockets=$$('.socket');
+addEventListener('pointermove',e=>sockets.forEach(s=>{const b=s.getBoundingClientRect(),dx=e.clientX-b.x-b.width/2,dy=e.clientY-b.y-b.height/2,k=Math.min(b.width*.24,Math.hypot(dx,dy))/(Math.hypot(dx,dy)||1);s.style.setProperty('--ex',dx*k+'px');s.style.setProperty('--ey',dy*k+'px')}));
+
+/* highlight this browser */
+const ua=navigator.userAgent,me=/Edg\//.test(ua)?'edge':/Firefox\//.test(ua)?'firefox':/Chrome\//.test(ua)?'chrome':'other';
+$(`[data-b="${me}"]`).classList.add('main');
+
+size();layout();requestAnimationFrame(loop);
+</script>
 </body>
 </html>
